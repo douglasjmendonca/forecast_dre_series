@@ -1,0 +1,28 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data and artifacts
+data/
+*.parquet
+*.csv
+*.xlsx
+*.pbix
+*.pptx
+*.docx
+*.json
+logs/
+*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
