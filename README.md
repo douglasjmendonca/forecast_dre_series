@@ -1,94 +1,39 @@
-# Forecast DRE Series
+# Forecast DRE Series | End-to-End Financial Forecasting Pipeline
 
-End-to-end pipeline to extract DRE data, build monthly time series by item, run forecasting for every item, and publish realized vs forecast data for BI consumption.
+Designed and implemented a scalable end-to-end pipeline to automate the extraction, transformation, and forecasting of financial statement data (DRE), enabling advanced analytics and decision-making through BI integration.
 
-## What this project does
-- Extracts monthly DRE facts from the DW into landing data.
-- Stages and standardizes text/date fields.
-- Builds one monthly series per `item_dre_novo` and a catalog.
-- Runs diagnostics, backtest, acceptance, forecast, report, and plots per item.
-- Stores forecasts in the database with full historical preservation.
-- Exposes realized vs forecast views for BI.
+This project focuses on building monthly time series per financial item and generating reliable forecasts, with full historical tracking and seamless consumption by business intelligence tools.
 
-## Repository structure
-- `sql/`: SQL scripts for extraction and BI views.
-- `src/db/`: DB connection, table creation, forecast persistence, views creation.
-- `src/extract/`: DW extraction to landing parquet.
-- `src/transform/`: staging and series building helpers.
-- `src/series/`: catalog and per-item path helpers.
-- `src/pipeline/`: pipeline steps and Prefect flow.
-- `data/`: landing/staging/curated/artifacts (ignored by git).
+## Key Responsibilities & Achievements
+Developed an end-to-end data pipeline covering extraction, transformation, modeling, and delivery layers
+Extracted structured financial data (DRE) directly from a Data Warehouse into a controlled data pipeline
+Standardized and prepared time series data at a granular level (per financial item)
+Built and maintained individual forecasting models for each financial component
+Implemented diagnostics, backtesting, and model validation to ensure forecast accuracy
+Designed a historical persistence strategy to preserve forecast versions over time
+Automated forecast generation for future periods (rolling horizon approach)
+Delivered integrated datasets combining realized vs. forecast data for BI consumption
+Created optimized database views and materialized views to support scalable analytics
 
-## Requirements
-- Python with required packages (pandas, sqlalchemy, sktime, statsmodels, prefect, matplotlib).
-- PostgreSQL DW access configured via `.env` (ignored by git).
+## Technical Highlights
+Modular pipeline architecture with clear separation of concerns (extract, transform, series, pipeline)
+Orchestration using Prefect for automation, reliability, and scalability
+Forecasting models built using statistical approaches (e.g., ETS via statsmodels, sktime framework)
+Data storage and serving via PostgreSQL with structured schemas for analytics
+Output designed for seamless integration with BI tools (e.g., Power BI, dashboards)
 
-Example `.env` variables:
-```
-PG_HOST=...
-PG_DB=...
-PG_USER=...
-PG_PASSWORD=...
-PG_PORT=5432
-PG_SCHEMA=controladoria
-```
+## Architecture & Stack
+Languages & Libraries: Python (pandas, statsmodels, sktime, SQLAlchemy, matplotlib)
+Orchestration: Prefect
+Database: PostgreSQL (Data Warehouse + forecast layer)
+Data Storage: Parquet (multi-layered pipeline: landing, staging, curated, artifacts)
+BI Integration: Views and materialized views for optimized querying
 
-## One-shot full refresh (recommended)
-This runs extract -> stage -> build series -> forecast all items -> create views/MV (optional).
-```
-python -m src.pipeline.prefect_flow
-```
-
-## Manual step-by-step
-1) Extract
-```
-python -m src.pipeline.step_01_extract
-```
-
-2) Stage
-```
-python -m src.pipeline.step_02_stage
-```
-
-3) Build series + catalog
-```
-python -m src.pipeline.step_03_build_all_series_by_item
-```
-
-4) Run forecasting for all items
-```
-python -m src.pipeline.series_pipeline --all --min-obs 24
-```
-
-## Forecast persistence (historical)
-Forecasts are stored in `forecast.forecast_dre` with history preserved.
-The pipeline always:
-- Keeps the original forecast for months that later become realized.
-- Inserts forecasts for the next 6 months at each refresh.
-
-This behavior is handled by `save_forecasts_with_history_logic()` and is called automatically in the pipeline.
-
-## BI views
-Create views:
-```
-python -m src.db.create_dre_views
-```
-
-Create MV (optional, for performance):
-```
-python -m src.db.create_dre_views --mv
-```
-
-Refresh MV:
-```
-python -m src.db.create_dre_views --refresh
-```
-
-Main objects:
-- `forecast.forecast_dre` (raw forecasts with history)
-- `forecast.forecast_dre_latest` (latest forecast by item/month)
-- `forecast.dre_realizado_previsto` (realized + forecast view)
-- `forecast.dre_estruturada` (BI-friendly view)
+## Business Impact
+Enabled automated financial forecasting at scale across multiple DRE components
+Improved decision-making with reliable and continuously updated projections
+Eliminated manual spreadsheet-based processes, increasing efficiency and data governance
+Provided a robust foundation for financial analytics and strategic planning
 - `forecast.dre_realizado_previsto_mv` (materialized view)
 
 ## Notes
